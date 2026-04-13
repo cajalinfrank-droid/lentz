@@ -1,0 +1,5 @@
+{
+  "name": "Motor DC Lorentz Pro",
+  "description": "Simulación técnica de un motor de corriente continua y la Ley de Lorentz.",
+  "requestFramePermissions": []
+}

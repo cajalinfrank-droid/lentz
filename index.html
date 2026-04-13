@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motor DC y Ley de Lorentz - Visualización Técnica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-container"></div>
+
+    <section class="panel panel-main">
+      <div class="eyebrow">Visualización técnica</div>
+      <h1>Motor DC · Demostración de la Ley de Lorentz</h1>
+      <p class="lead">
+        Simulación didáctica con cableado visible, conmutación, campo magnético, fuerzas laterales y lectura de variables en tiempo real.
+      </p>
+
+      <div class="chip-row">
+        <span class="chip" id="chip-circuit">Circuito abierto</span>
+        <span class="chip" id="chip-force">Fuerza baja</span>
+        <span class="chip" id="chip-direction">Giro horario</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="control-group">
+          <label for="voltage-slider">Voltaje de la pila <span id="voltage-value">9.0 V</span></label>
+          <input type="range" id="voltage-slider" min="0" max="18" step="0.1" value="9">
+        </div>
+
+        <div class="control-group">
+          <label for="magnet-slider">Campo magnético B <span id="magnet-value">0.90 T</span></label>
+          <input type="range" id="magnet-slider" min="0" max="15" step="1" value="9">
+        </div>
+
+        <div class="control-group">
+          <label for="turns-slider">Vueltas de la bobina <span id="turns-value">14</span></label>
+          <input type="range" id="turns-slider" min="6" max="24" step="1" value="14">
+        </div>
+
+        <div class="control-group">
+          <label for="friction-slider">Rozamiento <span id="friction-value">0.026</span></label>
+          <input type="range" id="friction-slider" min="5" max="60" step="1" value="26">
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button class="btn btn-primary" id="push-button">Empuje inicial</button>
+        <button class="btn btn-secondary" id="pause-button">Pausar</button>
+        <button class="btn btn-ghost" id="reset-button">Reiniciar</button>
+      </div>
+
+      <div class="toggle-grid">
+        <label class="toggle">
+          <input type="checkbox" id="toggle-field" checked>
+          <span>Mostrar campo B</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-force" checked>
+          <span>Mostrar fuerzas</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-current" checked>
+          <span>Mostrar corriente</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-labels" checked>
+          <span>Mostrar etiquetas</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel panel-stats">
+      <div class="panel-section-title">Lectura experta</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>RPM</span>
+          <strong id="rpm-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Corriente</span>
+          <strong id="current-value">0.00 A</strong>
+        </div>
+        <div class="stat-card">
+          <span>Torque</span>
+          <strong id="torque-value">0.000 N·m</strong>
+        </div>
+        <div class="stat-card">
+          <span>Ángulo</span>
+          <strong id="angle-value">0°</strong>
+        </div>
+      </div>
+
+      <div class="equation-box">
+        <div class="formula-title">Modelo visual usado</div>
+        <div class="formula">\( \vec{F}=q(\vec{v}\times\vec{B}) \)</div>
+        <div class="formula">\( \vec{F}=I(\vec{L}\times\vec{B}) \)</div>
+        <div class="formula">\( \tau \approx N I A B \sin(\theta) \)</div>
+        <p class="formula-note">
+          La bobina conduce durante la zona activa del conmutador. En cada lado vertical aparece una fuerza opuesta; ese par genera el giro.
+        </p>
+      </div>
+
+      <div class="button-row compact">
+        <button class="btn btn-tertiary" data-camera="overview">Vista general</button>
+        <button class="btn btn-tertiary" data-camera="wiring">Vista cableado</button>
+        <button class="btn btn-tertiary" data-camera="lorentz">Vista Lorentz</button>
+      </div>
+    </section>
+
+    <section class="panel panel-info">
+      <div class="panel-section-title">Componente seleccionado</div>
+      <h2 id="info-title">Sistema completo</h2>
+      <p id="info-body">
+        Haz clic sobre la pila, el imán, la bobina o los soportes para ver una explicación breve de su función dentro del circuito y de la fuerza de Lorentz.
+      </p>
+      <div class="hint-box">
+        <strong>Consejo:</strong> arrastra para orbitar, usa la rueda para acercar y prueba la vista “Lorentz” para observar mejor las flechas de fuerza.
+      </div>
+    </section>
+
+    <div class="label-layer" id="label-layer">
+      <div class="scene-label" id="label-battery">Pila 9V</div>
+      <div class="scene-label" id="label-magnet">Imán</div>
+      <div class="scene-label" id="label-rotor">Bobina</div>
+      <div class="scene-label" id="label-left">Soporte A</div>
+      <div class="scene-label" id="label-right">Soporte B</div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
